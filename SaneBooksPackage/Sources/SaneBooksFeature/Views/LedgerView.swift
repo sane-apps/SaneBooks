@@ -346,7 +346,10 @@ public struct LedgerView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                 } else {
                     GeometryReader { geometry in
-                        ScrollView(.vertical, showsIndicators: true) {
+                        let availableWidth = max(0, geometry.size.width - 28)
+                        let rowWidth = max(availableWidth, 704 * textScale)
+                        let axes: Axis.Set = rowWidth > availableWidth ? [.horizontal, .vertical] : .vertical
+                        ScrollView(axes, showsIndicators: true) {
                             VStack(alignment: .leading, spacing: 0) {
                                 ledgerHeaderRow
                                 ForEach(filtered) { note in
@@ -362,23 +365,20 @@ public struct LedgerView: View {
                                     .background(Color.white.opacity(0.035))
                                 }
                             }
-                            .frame(minWidth: max(geometry.size.width - 28, 760 * textScale), alignment: .topLeading)
+                            .frame(width: rowWidth, alignment: .topLeading)
                             .padding(14)
                         }
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .accessibilityIdentifier("sanebooks.ledger.rows-scroll")
                     }
-                    // Prefer giving the ledger the remaining window; never outrank top nav.
-                    .frame(minHeight: 280, maxHeight: .infinity)
+                    // A 600-point window has room for a header and two rows before scrolling.
+                    // Only the enlarged type layout has an outer scroll view for a taller table.
+                    .frame(minHeight: textScale > SaneBooksTextSize.standard.scale ? 280 : 160, maxHeight: .infinity)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private var tableScrollAxes: Axis.Set {
-        textScale > SaneBooksTextSize.standard.scale ? .horizontal : [.horizontal, .vertical]
     }
 
     private var filterBar: some View {

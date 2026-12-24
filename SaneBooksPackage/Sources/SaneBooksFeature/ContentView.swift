@@ -8,7 +8,26 @@ public struct ContentView: View {
         self.model = model
     }
 
+    /// Restrict only the initial setup screens. An open ledger, key replacement
+    /// and unlocked files keep the full workspace, including its original minima.
+    private var setupBounds: (minimum: CGSize, maximum: CGSize)? {
+        guard model.startupError == nil, model.vault == nil else { return nil }
+        let growth = (effectiveTextScale - 1) / (SaneBooksTextSize.extraLarge.scale - 1)
+        let height: CGFloat
+        switch model.route {
+        case .onboarding, .welcome: height = 532
+        case .importKey: height = 644
+        case .reader where model.readerResult == nil: height = 472
+        default: return nil
+        }
+        return (
+            CGSize(width: 668, height: model.route == .importKey ? 596 : 448),
+            CGSize(width: 768 + 112 * growth, height: height + 138 * growth)
+        )
+    }
+
     public var body: some View {
+        let bounds = setupBounds
         ZStack {
             SaneBooksInkBackground()
             if let startupError = model.startupError {
@@ -18,8 +37,12 @@ public struct ContentView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
-        .frame(minWidth: 820, minHeight: 600)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(
+            minWidth: bounds?.minimum.width ?? 820,
+            maxWidth: bounds?.maximum.width ?? .infinity,
+            minHeight: bounds?.minimum.height ?? 600,
+            maxHeight: bounds?.maximum.height ?? .infinity
+        )
         .saneBooksBrand()
         .saneBooksTextScale(effectiveTextScale)
         .safeAreaInset(edge: .top, spacing: 0) {

@@ -34,6 +34,7 @@ public struct ReaderView: View {
                     Spacer()
                     Button("Close") { model.goWelcome() }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("sanebooks.reader.close")
                         .foregroundStyle(.white)
                         .saneBooksFont(size: 14, weight: .semibold)
                 }
@@ -50,19 +51,9 @@ public struct ReaderView: View {
                 GeometryReader { geometry in
                     ScrollView(.vertical, showsIndicators: false) {
                         unlockForm
-                            .saneBooksReadableColumn(
-                                containerWidth: geometry.size.width,
-                                min: 560,
-                                max: 880,
-                                alignment: .center
-                            )
-                            .frame(
-                                maxWidth: .infinity,
-                                minHeight: geometry.size.height,
-                                alignment: .top
-                            )
-                            .padding(.top, 12)
-                            .padding(.bottom, 8)
+                            .frame(maxWidth: 824)
+                            .padding(.vertical, 8)
+                            .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                     }
                 }
             }
@@ -162,15 +153,7 @@ public struct ReaderView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            SaneGlassRoundedBackground(
-                cornerRadius: 18,
-                tint: SaneBooksTheme.panelTint,
-                edgeTint: SaneBooksTheme.goldSoft,
-                tintStrength: 0.22,
-                glowOpacity: 0.08
-            )
-        )
+        .background(SaneBooksSetupSurface())
     }
 
     private func packContents(_ result: PackOpenResult, availableHeight: CGFloat) -> some View {

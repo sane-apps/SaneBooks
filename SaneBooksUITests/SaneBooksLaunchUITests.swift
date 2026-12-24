@@ -9,7 +9,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(owner.descendants(matching: .any)["sanebooks.onboarding"].exists)
         XCTAssertTrue(owner.staticTexts["View activity without moving money"].exists)
         XCTAssertTrue(owner.staticTexts["SAFE, READ-ONLY ACCESS"].exists)
-        keepScreenshot(owner, name: "onboarding-first")
+        keepSetupWindow(owner.windows.firstMatch, name: "onboarding-first")
 
         let next = owner.buttons["Continue"]
         XCTAssertTrue(waitForHittability(of: next, timeout: 5))
@@ -18,7 +18,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(owner.buttons["Back"].isHittable)
         next.click()
         XCTAssertTrue(owner.staticTexts["Share only what is needed"].waitForExistence(timeout: 5))
-        keepScreenshot(owner, name: "onboarding-final")
+        keepSetupWindow(owner.windows.firstMatch, name: "onboarding-final")
 
         let startOwner = owner.buttons["Import Viewing Key"]
         XCTAssertTrue(startOwner.isHittable)
@@ -32,7 +32,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(liveSample.waitForExistence(timeout: 5))
         XCTAssertTrue(liveSample.isHittable, "The setup footer must not cover the sample actions.")
         XCTAssertTrue(offlineDemo.isHittable, "The setup footer must not cover the demo action.")
-        keepScreenshot(owner, name: "setup-books")
+        keepSetupWindow(owner.windows.firstMatch, name: "setup-books")
         owner.terminate()
 
         let reader = makeApp(
@@ -60,9 +60,80 @@ final class SaneBooksLaunchUITests: XCTestCase {
         let finalHeading = reader.staticTexts["Share only what is needed"]
         XCTAssertTrue(finalHeading.exists)
         XCTAssertLessThan(finalHeading.frame.height, 90, "Large text must remain readable without overwhelming the screen.")
-        keepScreenshot(reader, name: "onboarding-extra-large-rtl")
+        keepSetupWindow(reader.windows.firstMatch, name: "onboarding-extra-large-rtl")
         startReader.click()
         XCTAssertTrue(reader.buttons["Choose File…"].waitForExistence(timeout: 5))
+    }
+
+    func testSetupFitsTheWindowAndKeepsActionsInReach() {
+        let app = makeApp(scene: "onboarding", extraArguments: ["--e2e-marketing"])
+        defer { app.terminate() }
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10))
+        let headings = ["View activity without moving money", "Keep your books on your Mac", "Share only what is needed"]
+        var gaps: [CGFloat] = []
+        var firstActionY: CGFloat?
+        for (index, heading) in headings.enumerated() {
+            let action = app.buttons[index == 2 ? "Import Viewing Key" : "Continue"]
+            XCTAssertTrue(app.staticTexts[heading].waitForExistence(timeout: 5))
+            XCTAssertTrue(waitForHittability(of: action, timeout: 5))
+            if index > 0 { XCTAssertTrue(app.buttons["Back"].isHittable) }
+            if index == 2 { XCTAssertTrue(app.buttons["Open Accountant Reader"].isHittable) }
+            keepSetupWindow(window, name: "setup-step-\(index + 1)")
+            gaps.append((window.frame.maxY - action.frame.maxY) / window.frame.height)
+            if let firstActionY {
+                XCTAssertEqual(action.frame.midY, firstActionY, accuracy: 2, "Keep navigation stationary between steps.")
+            } else {
+                firstActionY = action.frame.midY
+            }
+            action.click()
+        }
+        XCTAssertTrue(app.buttons["Import from Zashi / Zodl…"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Open offline demo"].isHittable)
+        XCTAssertTrue(app.buttons["See live sample"].isHittable)
+        keepSetupWindow(window, name: "setup-import")
+        app.buttons["Cancel"].click()
+        XCTAssertTrue(app.buttons["Open Proof Pack Reader"].waitForExistence(timeout: 5))
+        let importButton = app.buttons["Import Viewing Key"]
+        XCTAssertTrue(importButton.isHittable)
+        keepSetupWindow(window, name: "setup-welcome")
+        let offset = abs(importButton.frame.midX - window.frame.midX)
+        app.buttons["Open Proof Pack Reader"].click()
+        XCTAssertTrue(app.buttons["Choose File…"].waitForExistence(timeout: 5))
+        keepSetupWindow(window, name: "setup-reader")
+
+        app.buttons["sanebooks.reader.close"].click()
+        XCTAssertTrue(importButton.waitForExistence(timeout: 5))
+        importButton.click()
+        XCTAssertTrue(app.buttons["Open offline demo"].waitForExistence(timeout: 5))
+        app.buttons["Open offline demo"].click()
+        let submit = app.buttons["Continue"]
+        XCTAssertTrue(waitForHittability(of: submit, timeout: 5))
+        submit.click()
+        XCTAssertTrue(app.buttons["sanebooks.nav.vault"].waitForExistence(timeout: 10))
+        XCTAssertGreaterThanOrEqual(window.frame.width, 820)
+        XCTAssertGreaterThanOrEqual(window.frame.height, 600)
+        let vault = app.buttons["sanebooks.nav.vault"]
+        let newFile = app.buttons["New Proof Pack"]
+        XCTAssertTrue(waitForHittability(of: newFile, timeout: 5))
+        XCTAssertTrue(vault.isHittable)
+        XCTAssertGreaterThan(vault.frame.minY - window.frame.minY, 32, "Keep navigation below the title bar.")
+        XCTAssertLessThan(newFile.frame.maxY, window.frame.maxY, "Keep the footer inside the ledger.")
+        keepSetupWindow(window, name: "setup-ledger")
+        XCTAssertLessThan(offset, 4, "The welcome actions should be centered in the actual window.")
+        for gap in gaps {
+            XCTAssertGreaterThan(gap, 0, "Setup actions must stay inside the window.")
+            XCTAssertLessThan(gap, 0.22, "Avoid leaving the lower part of setup empty.")
+        }
+    }
+
+    private func keepSetupWindow(_ window: XCUIElement, name: String) {
+        // The rest of the display can include other apps and private notifications.
+        let shot = XCTAttachment(screenshot: window.screenshot())
+        shot.name = "SaneBooks-\(name)"
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 
     func testForcedWelcomeScenePresentsPrimaryJourneys() {

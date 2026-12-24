@@ -140,6 +140,8 @@ public struct ImportViewingKeyView: View {
         }
         .padding(.horizontal, 28)
         .padding(.top, 20)
+        .frame(maxWidth: 860, maxHeight: 790)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .alert("Incoming-only viewing key", isPresented: $model.showDegradedConfirm) {
             Button("Continue anyway") { model.confirmDegradedImport() }
             Button("Cancel", role: .cancel) { model.cancelDegradedImport() }
@@ -182,7 +184,6 @@ public struct ImportViewingKeyView: View {
             ActionButton("Import from Zashi / Zodl…", icon: "externaldrive", style: .primary) {
                 showSDKDBImporter = true
             }
-            .frame(maxWidth: 320)
             .disabled(model.isZashiDatabaseImportInProgress)
         }
         .padding(14)
@@ -224,11 +225,9 @@ public struct ImportViewingKeyView: View {
                 ActionButton("See live sample", icon: "antenna.radiowaves.left.and.right", style: .secondary) {
                     model.useLiveProbeKey()
                 }
-                .frame(maxWidth: 210)
                 ActionButton("Open offline demo", icon: "sparkles", style: .secondary) {
                     model.useDemoKey()
                 }
-                .frame(maxWidth: 190)
             }
         }
         .padding(.top, 4)

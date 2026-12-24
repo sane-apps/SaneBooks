@@ -13,22 +13,22 @@ struct SaneBooksOnboardingView: View {
         Page(
             eyebrow: "SAFE, READ-ONLY ACCESS",
             title: "View activity without moving money",
-            summary: "ZecBooks uses a viewing key to build your records. It cannot send or spend your ZEC.",
+            summary: "A view-only key lets ZecBooks read transactions. It cannot send or spend your ZEC.",
             icon: "key.horizontal.fill",
             bullets: [
-                ("checkmark.shield.fill", "For complete records, use the full viewing key from your wallet. A receive-only key may miss spending and change."),
+                ("checkmark.shield.fill", "Use a full viewing key for complete records. A receive-only key can miss spending and change."),
                 ("exclamationmark.triangle.fill", "Never enter recovery words or a spending key. ZecBooks will refuse them."),
-                ("person.2.slash.fill", "Give your accountant an export, not your viewing key. A viewing key can reveal past and future activity.")
+                ("person.2.slash.fill", "Share a file of selected entries with your accountant. Keep your viewing key private. It can reveal past and future activity.")
             ]
         ),
         Page(
             eyebrow: "STORED ON THIS MAC",
             title: "Keep your books on your Mac",
-            summary: "Your wallet access and accounting data stay local. ZecBooks does not upload your ledger or track how you use the app.",
+            summary: "ZecBooks keeps your ledger private and does not track how you use the app.",
             icon: "lock.laptopcomputer",
             bullets: [
                 ("internaldrive.fill", "Your viewing key and books are stored only on this Mac and are not included in backups."),
-                ("network", "ZecBooks asks a Zcash server for transaction data. That server can see your internet address and may return incomplete data. You can choose your own server in Settings."),
+                ("network", "The Zcash server can see your internet address and may return incomplete records. You can choose your own server in Settings."),
                 ("dollarsign.circle.fill", "Enter the dollar value you want recorded. ZecBooks never guesses a past exchange rate.")
             ]
         ),
@@ -38,9 +38,9 @@ struct SaneBooksOnboardingView: View {
             summary: "Review and label transactions, then create a clear file for the period you choose.",
             icon: "doc.text.magnifyingglass",
             bullets: [
-                ("tag.fill", "Mark each item as income, expense, change, or fee. ZecBooks shows that a payment happened, but only you can confirm who it came from."),
-                ("lock.doc.fill", "The private ZecBooks file does not include your viewing key. Add a password and expiration date, and the app warns if the file was changed."),
-                ("doc.plaintext.fill", "PDF and CSV files are easy to open, but ZecBooks cannot protect them after you save or send them.")
+                ("tag.fill", "Label income, expenses, change and fees. ZecBooks shows payments. Only you can confirm who sent them."),
+                ("lock.doc.fill", "Set a password and expiry date. The locked file leaves out your viewing key, and ZecBooks warns if someone changes it."),
+                ("doc.plaintext.fill", "PDF and CSV files have no password or expiry. Anyone with a copy can read them.")
             ]
         )
     ]
@@ -53,153 +53,122 @@ struct SaneBooksOnboardingView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            onboardingHeader
-
-            GeometryReader { geometry in
-                ScrollView(.vertical, showsIndicators: true) {
-                    VStack(spacing: 18) {
-                        pageCard
-                        onboardingFooter
-                    }
-                    .saneBooksReadableColumn(containerWidth: geometry.size.width, max: 920)
-                    .frame(
-                        maxWidth: .infinity,
-                        minHeight: geometry.size.height,
-                        alignment: .top
-                    )
-                    .padding(.horizontal, SaneBooksLayout.horizontalPadding)
-                    .padding(.top, 8)
-                    .padding(.bottom, 20)
+        GeometryReader { geometry in
+            ScrollView(.vertical) {
+                VStack(spacing: 20) {
+                    onboardingHeader
+                    pageCard
+                    onboardingFooter
                 }
+                .frame(maxWidth: 780)
+                .padding(.horizontal, SaneBooksLayout.horizontalPadding)
+                .padding(.vertical, 22)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityIdentifier("sanebooks.onboarding")
     }
 
     private var onboardingHeader: some View {
-        HStack(spacing: 14) {
-            SaneBooksBrandMark(size: 48)
+        HStack(spacing: 12) {
+            SaneBooksBrandMark(size: 44)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("ZecBooks")
                     .saneBooksFont(size: SaneBooksType.display, weight: .bold)
                     .foregroundStyle(.white)
                 Text("Private books for shielded Zcash")
-                    .saneBooksFont(size: SaneBooksType.body, weight: .semibold)
-                    .foregroundStyle(Color.saneBooksAccentSoft)
+                    .saneBooksFont(size: 14, weight: .medium)
+                    .foregroundStyle(SaneBooksTheme.pageIvory)
             }
             Spacer(minLength: 12)
-            Text("A quick setup for private books")
-                .saneBooksFont(size: SaneBooksType.body, weight: .semibold)
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.trailing)
+            VStack(alignment: .trailing, spacing: 7) {
+                Text("Step \(model.onboardingPage + 1) of \(Self.pages.count)")
+                    .saneBooksFont(size: 14, weight: .semibold)
+                    .foregroundStyle(Color.saneBooksAccentSoft)
+                    .monospacedDigit()
+                HStack(spacing: 5) {
+                    ForEach(Self.pages.indices, id: \.self) { index in
+                        Capsule()
+                            .fill(index <= model.onboardingPage ? Color.saneBooksAccent : Color.white.opacity(0.22))
+                            .frame(width: 29, height: 4)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            .accessibilityElement(children: .combine)
         }
-        .padding(.horizontal, 28)
-        .padding(.top, 24)
-        .padding(.bottom, 12)
     }
 
     private var pageCard: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 18) {
+            HStack(alignment: .top, spacing: 16) {
                 Image(systemName: page.icon)
-                    .saneBooksFont(size: 30, weight: .semibold)
+                    .saneBooksFont(size: 26, weight: .medium)
                     .foregroundStyle(Color.saneBooksAccent)
-                    .frame(width: 58, height: 58)
+                    .frame(width: 50, height: 50)
                     .background(Circle().fill(Color.saneBooksAccent.opacity(0.12)))
-                    .overlay(Circle().stroke(Color.saneBooksAccent.opacity(0.45), lineWidth: 1))
                     .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(page.eyebrow)
                         .saneBooksFont(size: 13, weight: .bold)
+                        .tracking(0.8)
                         .foregroundStyle(Color.saneBooksAccentSoft)
                     Text(page.title)
-                        .saneBooksFont(size: SaneBooksType.display, weight: .bold)
+                        .saneBooksFont(size: 24, weight: .bold)
                         .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     Text(page.summary)
-                        .saneBooksFont(size: SaneBooksType.body, weight: .medium)
+                        .saneBooksFont(size: 15)
                         .foregroundStyle(SaneBooksTheme.pageIvory)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineSpacing(2)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
-
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(page.bullets.enumerated()), id: \.offset) { _, bullet in
-                    HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: bullet.icon)
-                            .saneBooksFont(size: 16, weight: .semibold)
-                            .foregroundStyle(Color.saneBooksAccentSoft)
-                            .frame(width: 24)
-                            .accessibilityHidden(true)
-                        Text(bullet.text)
-                            .saneBooksFont(size: SaneBooksType.body, weight: .medium)
-                            .foregroundStyle(.white)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+            Divider()
+                .overlay(Color.saneBooksAccent.opacity(0.22))
+            ForEach(Array(page.bullets.enumerated()), id: \.offset) { _, bullet in
+                HStack(alignment: .firstTextBaseline, spacing: 16) {
+                    Image(systemName: bullet.icon)
+                        .saneBooksFont(size: 16, weight: .medium)
+                        .foregroundStyle(Color.saneBooksAccentSoft)
+                        .frame(width: 50)
+                        .accessibilityHidden(true)
+                    Text(bullet.text)
+                        .saneBooksFont(size: 15)
+                        .foregroundStyle(.white)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
         .padding(24)
-        .frame(maxWidth: 660, alignment: .leading)
-        .background(
-            SaneGlassRoundedBackground(
-                cornerRadius: 20,
-                tint: SaneBooksTheme.panelTint,
-                edgeTint: SaneBooksTheme.goldSoft,
-                tintStrength: 0.26,
-                glowOpacity: 0.10
-            )
-        )
-        .frame(maxWidth: .infinity)
+        // Reserve room for the longest page so Continue stays under the pointer.
+        .frame(maxWidth: .infinity, minHeight: 320, alignment: .leading)
+        .background(SaneBooksSetupSurface())
         .id(model.onboardingPage)
-        .transition(.opacity.combined(with: .scale(scale: 0.985)))
+        .transition(.opacity)
         .accessibilityIdentifier("sanebooks.onboarding.page.\(model.onboardingPage + 1)")
     }
 
     private var onboardingFooter: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 6) {
-                ForEach(Self.pages.indices, id: \.self) { index in
-                    Capsule()
-                        .fill(index <= model.onboardingPage ? Color.saneBooksAccent : Color.white.opacity(0.22))
-                        .frame(maxWidth: 72, minHeight: 4, maxHeight: 4)
-                }
-            }
-            .frame(maxWidth: 230)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Introduction progress")
-            .accessibilityValue("Step \(model.onboardingPage + 1) of \(Self.pages.count)")
-
-            HStack(spacing: 12) {
-                if model.onboardingPage > 0 {
-                    Button("Back") {
-                        changePage(forward: false)
-                    }
+        HStack(spacing: 12) {
+            if model.onboardingPage > 0 {
+                Button("Back") { changePage(forward: false) }
                     .buttonStyle(SaneActionButtonStyle())
-                    .saneBooksFont(size: SaneBooksType.body, weight: .semibold)
+                    .saneBooksFont(size: 14, weight: .semibold)
                     .accessibilityIdentifier("sanebooks.onboarding.back")
-                }
-
-                Spacer(minLength: 12)
-
-                if model.onboardingPage < Self.pages.count - 1 {
-                    Button("Continue") {
-                        changePage(forward: true)
-                    }
-                    .buttonStyle(SaneActionButtonStyle(prominent: true))
-                    .saneBooksFont(size: SaneBooksType.body, weight: .bold)
-                    .accessibilityIdentifier("sanebooks.onboarding.next")
-                } else {
-                    finalActions
-                }
             }
-            .frame(maxWidth: .infinity)
+            Spacer(minLength: 12)
+            if model.onboardingPage < Self.pages.count - 1 {
+                Button("Continue") { changePage(forward: true) }
+                    .buttonStyle(SaneActionButtonStyle(prominent: true))
+                    .saneBooksFont(size: 15, weight: .bold)
+                    .accessibilityIdentifier("sanebooks.onboarding.next")
+            } else {
+                finalActions
+            }
         }
-        .padding(.horizontal, 4)
-        .padding(.bottom, 4)
     }
 
     private var finalActions: some View {
@@ -230,17 +199,18 @@ struct SaneBooksOnboardingView: View {
             model.completeOnboardingForOwner()
         }
         .buttonStyle(SaneActionButtonStyle(prominent: true))
-        .saneBooksFont(size: SaneBooksType.body, weight: .bold)
+        .saneBooksFont(size: 15, weight: .bold)
         .accessibilityHint("Starts the view-only owner bookkeeping setup")
         .accessibilityIdentifier("sanebooks.onboarding.start-owner")
     }
 
     private func changePage(forward: Bool) {
-        if reduceMotion {
-            forward ? model.advanceOnboarding() : model.retreatOnboarding()
-        } else {
-            withAnimation(.easeInOut(duration: 0.22)) {
-                forward ? model.advanceOnboarding() : model.retreatOnboarding()
+        let animation: Animation? = reduceMotion ? nil : .easeInOut(duration: 0.22)
+        withAnimation(animation) {
+            if forward {
+                model.advanceOnboarding()
+            } else {
+                model.retreatOnboarding()
             }
         }
     }
@@ -251,17 +221,10 @@ public struct WelcomeView: View {
 
     public var body: some View {
         GeometryReader { geometry in
-            let column = SaneBooksLayout.contentWidth(
-                for: geometry.size.width,
-                min: 520,
-                max: 720,
-                fillFraction: 0.72
-            )
-            VStack(spacing: 0) {
-                Spacer(minLength: max(20, geometry.size.height * 0.06))
-
+            ScrollView(.vertical) {
                 VStack(spacing: 16) {
-                    SaneBooksBrandMark(size: 88)
+                    SaneBooksBrandMark(size: 72)
+                        .accessibilityHidden(true)
                         .padding(.bottom, 2)
                     VStack(spacing: 8) {
                         Text("ZecBooks")
@@ -273,15 +236,15 @@ public struct WelcomeView: View {
                     }
 
                     VStack(spacing: 8) {
-                        Text("Import a viewing key. Build a ledger. Share a proof pack with your accountant — without spend keys.")
-                            .saneBooksFont(size: SaneBooksType.body, weight: .medium)
+                        Text("Use a view-only key to organize your transactions and share a locked file with your accountant.")
+                            .saneBooksFont(size: 14, weight: .medium)
                             .foregroundStyle(SaneBooksTheme.pageIvory)
-                        Text("Fastest: import from Zashi or Zodl — or paste a viewing key.")
-                            .saneBooksFont(size: SaneBooksType.body, weight: .semibold)
+                        Text("Import from Zashi or Zodl, or paste a view-only key.")
+                            .saneBooksFont(size: 14, weight: .semibold)
                             .foregroundStyle(Color.saneBooksAccentSoft)
                     }
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: column - 40)
+                    .frame(maxWidth: 520)
 
                     ActionButton("Import Viewing Key", icon: "key.fill") {
                         model.goImport()
@@ -289,7 +252,7 @@ public struct WelcomeView: View {
                     .frame(maxWidth: 340)
 
                     Text("This app cannot spend ZEC. Never paste a seed phrase.")
-                        .saneBooksFont(size: SaneBooksType.body, weight: .medium)
+                        .saneBooksFont(size: 14, weight: .medium)
                         .foregroundStyle(SaneBooksTheme.pageIvory.opacity(0.92))
                         .multilineTextAlignment(.center)
                         .padding(.top, 4)
@@ -298,23 +261,21 @@ public struct WelcomeView: View {
                         model.showWhatIsViewingKey = true
                     }
                     .buttonStyle(.plain)
-                    .saneBooksFont(size: SaneBooksType.body, weight: .semibold)
+                    .saneBooksFont(size: 14, weight: .semibold)
                     .foregroundStyle(Color.saneBooksAccent)
 
                     Button("Open Proof Pack Reader") {
                         model.goReader()
                     }
                     .buttonStyle(.plain)
-                    .saneBooksFont(size: SaneBooksType.body, weight: .semibold)
+                    .saneBooksFont(size: 14, weight: .semibold)
                     .foregroundStyle(Color.saneBooksAccent)
                 }
-                .frame(maxWidth: column)
-                .frame(maxWidth: .infinity)
-
-                Spacer(minLength: 20)
+                .frame(maxWidth: 560)
+                .padding(.horizontal, SaneBooksLayout.horizontalPadding)
+                .padding(.vertical, 24)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            .padding(.horizontal, 40)
         }
         .sheet(isPresented: $model.showWhatIsViewingKey) {
             whatIsViewingKeySheet

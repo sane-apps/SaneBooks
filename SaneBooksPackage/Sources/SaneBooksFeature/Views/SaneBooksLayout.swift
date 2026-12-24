@@ -20,6 +20,22 @@ enum SaneBooksLayout {
     }
 }
 
+/// A quiet, warm background for the first-run guidance and the file picker.
+struct SaneBooksSetupSurface: View {
+    var body: some View {
+        let panel = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        panel
+            .fill(
+                LinearGradient(
+                    colors: [SaneBooksTheme.inkElevated, SaneBooksTheme.inkMid],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .overlay(panel.strokeBorder(Color.saneBooksAccent.opacity(0.25)))
+    }
+}
+
 extension View {
     /// Caps width to a window-relative readable column and stretches to fill.
     func saneBooksReadableColumn(

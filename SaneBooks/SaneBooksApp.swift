@@ -29,6 +29,7 @@ struct SaneBooksApp: App {
                 .background(SaneBooksOpenSettingsBridge())
         }
         .defaultSize(width: 1040, height: 720)
+        .windowResizability(.contentSize)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Proof Pack") {
