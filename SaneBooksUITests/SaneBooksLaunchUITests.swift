@@ -9,7 +9,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(owner.descendants(matching: .any)["sanebooks.onboarding"].exists)
         XCTAssertTrue(owner.staticTexts["View activity without moving money"].exists)
         XCTAssertTrue(owner.staticTexts["SAFE, READ-ONLY ACCESS"].exists)
-        keepSetupWindow(owner.windows.firstMatch, name: "onboarding-first")
+        keepWindow(owner.windows.firstMatch, name: "onboarding-first")
 
         let next = owner.buttons["Continue"]
         XCTAssertTrue(waitForHittability(of: next, timeout: 5))
@@ -18,7 +18,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(owner.buttons["Back"].isHittable)
         next.click()
         XCTAssertTrue(owner.staticTexts["Share only what is needed"].waitForExistence(timeout: 5))
-        keepSetupWindow(owner.windows.firstMatch, name: "onboarding-final")
+        keepWindow(owner.windows.firstMatch, name: "onboarding-final")
 
         let startOwner = owner.buttons["Import Viewing Key"]
         XCTAssertTrue(startOwner.isHittable)
@@ -32,7 +32,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(liveSample.waitForExistence(timeout: 5))
         XCTAssertTrue(liveSample.isHittable, "The setup footer must not cover the sample actions.")
         XCTAssertTrue(offlineDemo.isHittable, "The setup footer must not cover the demo action.")
-        keepSetupWindow(owner.windows.firstMatch, name: "setup-books")
+        keepWindow(owner.windows.firstMatch, name: "setup-books")
         owner.terminate()
 
         let reader = makeApp(
@@ -60,7 +60,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         let finalHeading = reader.staticTexts["Share only what is needed"]
         XCTAssertTrue(finalHeading.exists)
         XCTAssertLessThan(finalHeading.frame.height, 90, "Large text must remain readable without overwhelming the screen.")
-        keepSetupWindow(reader.windows.firstMatch, name: "onboarding-extra-large-rtl")
+        keepWindow(reader.windows.firstMatch, name: "onboarding-extra-large-rtl")
         startReader.click()
         XCTAssertTrue(reader.buttons["Choose File…"].waitForExistence(timeout: 5))
     }
@@ -80,7 +80,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
             XCTAssertTrue(waitForHittability(of: action, timeout: 5))
             if index > 0 { XCTAssertTrue(app.buttons["Back"].isHittable) }
             if index == 2 { XCTAssertTrue(app.buttons["Open Accountant Reader"].isHittable) }
-            keepSetupWindow(window, name: "setup-step-\(index + 1)")
+            keepWindow(window, name: "setup-step-\(index + 1)")
             gaps.append((window.frame.maxY - action.frame.maxY) / window.frame.height)
             if let firstActionY {
                 XCTAssertEqual(action.frame.midY, firstActionY, accuracy: 2, "Keep navigation stationary between steps.")
@@ -92,16 +92,16 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Import from Zashi / Zodl…"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Open offline demo"].isHittable)
         XCTAssertTrue(app.buttons["See live sample"].isHittable)
-        keepSetupWindow(window, name: "setup-import")
+        keepWindow(window, name: "setup-import")
         app.buttons["Cancel"].click()
         XCTAssertTrue(app.buttons["Open Proof Pack Reader"].waitForExistence(timeout: 5))
         let importButton = app.buttons["Import Viewing Key"]
         XCTAssertTrue(importButton.isHittable)
-        keepSetupWindow(window, name: "setup-welcome")
+        keepWindow(window, name: "setup-welcome")
         let offset = abs(importButton.frame.midX - window.frame.midX)
         app.buttons["Open Proof Pack Reader"].click()
         XCTAssertTrue(app.buttons["Choose File…"].waitForExistence(timeout: 5))
-        keepSetupWindow(window, name: "setup-reader")
+        keepWindow(window, name: "setup-reader")
 
         app.buttons["sanebooks.reader.close"].click()
         XCTAssertTrue(importButton.waitForExistence(timeout: 5))
@@ -120,7 +120,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(vault.isHittable)
         XCTAssertGreaterThan(vault.frame.minY - window.frame.minY, 32, "Keep navigation below the title bar.")
         XCTAssertLessThan(newFile.frame.maxY, window.frame.maxY, "Keep the footer inside the ledger.")
-        keepSetupWindow(window, name: "setup-ledger")
+        keepWindow(window, name: "setup-ledger")
         XCTAssertLessThan(offset, 4, "The welcome actions should be centered in the actual window.")
         for gap in gaps {
             XCTAssertGreaterThan(gap, 0, "Setup actions must stay inside the window.")
@@ -128,7 +128,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         }
     }
 
-    private func keepSetupWindow(_ window: XCUIElement, name: String) {
+    private func keepWindow(_ window: XCUIElement, name: String) {
         // The rest of the display can include other apps and private notifications.
         let shot = XCTAttachment(screenshot: window.screenshot())
         shot.name = "SaneBooks-\(name)"
@@ -379,10 +379,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts[expectedText].waitForExistence(timeout: 15))
 
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = "SaneBooks-\(scene)"
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        keepScreenshot(app, name: scene)
     }
 
     private func makeApp(
@@ -406,10 +403,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
     }
 
     private func keepScreenshot(_ app: XCUIApplication, name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = "SaneBooks-\(name)"
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        keepWindow(app.windows.firstMatch, name: name)
     }
 
     private func waitForHittability(of element: XCUIElement, timeout: TimeInterval) -> Bool {
