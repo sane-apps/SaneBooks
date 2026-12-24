@@ -129,8 +129,7 @@ public struct SettingsView: View {
                                 .foregroundStyle(.white)
                         }
                     } else {
-                        ForEach(model.vaults.indices, id: \.self) { index in
-                            let vault = model.vaults[index]
+                        ForEach(Array(model.vaults.enumerated()), id: \.element.id) { index, vault in
                             if index > 0 {
                                 CompactDivider()
                             }
@@ -178,6 +177,7 @@ public struct SettingsView: View {
                         CompactDivider()
                         CompactRow("Remove vault", icon: "trash", iconColor: .red) {
                             Button("Remove…") { vaultPendingRemoval = vault }
+                                .accessibilityIdentifier("sanebooks.settings.remove-vault")
                                 .buttonStyle(.plain)
                                 .saneBooksFont(size: SaneTypography.bodySize, weight: .semibold)
                                 .foregroundStyle(.red)

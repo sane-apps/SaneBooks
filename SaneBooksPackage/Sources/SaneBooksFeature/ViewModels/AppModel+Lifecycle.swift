@@ -25,6 +25,36 @@ public extension AppModel {
             ? MockSyncFacade()
             : LightClientSyncFacade.makeDefault()
 
+        #if DEBUG
+            if forceMock, let session = environment["SANEBOOKS_UI_SESSION"] {
+                guard let id = UUID(uuidString: session),
+                      let defaults = UserDefaults(suiteName: "SaneBooksUITests." + id.uuidString)
+                else { preconditionFailure("Invalid isolated test session") }
+                let store: any LedgerStore
+                if environment["SANEBOOKS_UI_PERSIST"] == "1" {
+                    let root = FileManager.default.temporaryDirectory
+                        .appendingPathComponent("SaneBooksUITests-" + id.uuidString, isDirectory: true)
+                    do {
+                        guard try !FileManager.default.fileExists(atPath: root.path)
+                            || (root.resourceValues(forKeys: [.isSymbolicLinkKey])).isSymbolicLink == false
+                        else { preconditionFailure("Unsafe test directory") }
+                        store = try FileLedgerStore(rootURL: root)
+                    } catch {
+                        preconditionFailure("Cannot open isolated ledger")
+                    }
+                } else {
+                    store = InMemoryLedgerStore()
+                }
+                let model = AppModel(
+                    store: store, keyStore: InMemoryViewingKeyStore(),
+                    sync: MockSyncFacade(), settingsDefaults: defaults
+                )
+                model.isEphemeralTestSession = true
+                model.reloadFromStore()
+                return model
+            }
+        #endif
+
         if useEphemeralTestState {
             let model = AppModel(
                 store: InMemoryLedgerStore(),

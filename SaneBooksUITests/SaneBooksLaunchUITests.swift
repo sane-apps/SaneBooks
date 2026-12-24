@@ -1,7 +1,12 @@
+import Darwin
 import XCTest
 
 @MainActor
 final class SaneBooksLaunchUITests: XCTestCase {
+    private let sessionID = UUID().uuidString
+    private static let fixtureMainnetUFVK =
+        "uview1qqqsyqcyq5rqwzqfpg9scrgwpugpzysnzs23v9ccrydpk8qarc0jqgfzyvjz2f389q5j52ev95hz7vp3xgengdfkxuurjw3m8s7nu06qg9pyx3z99c744z"
+
     func testAbbreviatedOnboardingExplainsCriticalBoundariesAndRoutesBothUsers() {
         let owner = makeApp(scene: "onboarding")
         owner.launch()
@@ -175,16 +180,51 @@ final class SaneBooksLaunchUITests: XCTestCase {
         keepScreenshot(app, name: "reader-minimum")
     }
 
+    func testImportValidationRejectsSeedAndSpendingKeysAndAcceptsMockViewingKey() {
+        let app = makeApp(scene: "welcome")
+        defer { app.terminate() }
+        app.launch()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Import Viewing Key"].click()
+        XCTAssertTrue(app.buttons["Import from Zashi / Zodl…"].waitForExistence(timeout: 5))
+        let revealButton = app.buttons["Reveal viewing key"]
+        if revealButton.waitForExistence(timeout: 3), revealButton.isHittable { revealButton.click() }
+        let keyField = app.textFields["Viewing key"].exists
+            ? app.textFields["Viewing key"]
+            : app.secureTextFields["Viewing key"]
+        let continueButton = app.buttons["Continue"]
+        XCTAssertTrue(keyField.waitForExistence(timeout: 5))
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        clearAndType("alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima", into: keyField)
+        XCTAssertTrue(waitForHittability(of: continueButton, timeout: 5))
+        continueButton.click()
+        XCTAssertTrue(findStatusElement(in: app, containing: "That looks like a seed phrase").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Import from Zashi / Zodl…"].exists)
+        keepScreenshot(app, name: "import-seed-rejected")
+        clearAndType("secret-extended-key-main1mocktestplaceholder00000000", into: keyField)
+        XCTAssertTrue(waitForHittability(of: continueButton, timeout: 5))
+        continueButton.click()
+        XCTAssertTrue(findStatusElement(in: app, containing: "That looks like a spending key").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Import from Zashi / Zodl…"].exists)
+        keepScreenshot(app, name: "import-spending-key-rejected")
+        clearAndType(Self.fixtureMainnetUFVK, into: keyField)
+        XCTAssertTrue(waitForHittability(of: continueButton, timeout: 5))
+        continueButton.click()
+        XCTAssertTrue(app.staticTexts["sanebooks.vault.name"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["sanebooks.nav.vault"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Viewing-key books — cannot spend"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["sanebooks.ledger.note-row"].firstMatch.waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "import-complete-ledger")
+    }
+
     func testLedgerPrimaryNavigationRemainsVisible() {
         let app = makeApp(scene: "ledger")
         defer { app.terminate() }
         app.launch()
-
         let window = app.windows.firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 10))
         XCTAssertGreaterThanOrEqual(window.frame.width, 820)
         XCTAssertGreaterThanOrEqual(window.frame.height, 600)
-
         let vaultButton = app.buttons["sanebooks.nav.vault"]
         XCTAssertTrue(vaultButton.waitForExistence(timeout: 10))
         XCTAssertTrue(vaultButton.isHittable)
@@ -199,7 +239,6 @@ final class SaneBooksLaunchUITests: XCTestCase {
         let app = makeApp(scene: "ledger")
         defer { app.terminate() }
         app.launch()
-
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(app.descendants(matching: .any)["sanebooks.filter.kind"].isHittable)
         XCTAssertTrue(app.descendants(matching: .any)["sanebooks.filter.year"].isHittable)
@@ -209,11 +248,74 @@ final class SaneBooksLaunchUITests: XCTestCase {
         keepScreenshot(app, name: "ledger-accessibility-targets")
     }
 
+    func testLedgerSearchSelectClassifyAndSaveUpdatesVisibleRow() {
+        let app = makeApp(scene: "ledger")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SaneBooksUITests-" + sessionID)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+        app.launchEnvironment["SANEBOOKS_UI_PERSIST"] = "1"
+        defer { try? FileManager.default.removeItem(at: root) }
+        defer { app.terminate() }
+        app.launch()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
+        let noteRows = app.descendants(matching: .any).matching(identifier: "sanebooks.ledger.note-row")
+        XCTAssertTrue(noteRows.firstMatch.waitForExistence(timeout: 10))
+        let initialRowCount = noteRows.count
+        XCTAssertGreaterThan(initialRowCount, 1)
+        let searchField = app.textFields["sanebooks.filter.search"]
+        XCTAssertTrue(waitForHittability(of: searchField, timeout: 5))
+        searchField.click()
+        searchField.typeText("VPN")
+        let narrowed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == 1"), object: noteRows)
+        XCTAssertEqual(XCTWaiter.wait(for: [narrowed], timeout: 5), .completed)
+        XCTAssertLessThan(noteRows.count, initialRowCount)
+        let matchingRow = noteRows.firstMatch
+        XCTAssertTrue(matchingRow.label.localizedCaseInsensitiveContains("VPN"))
+        XCTAssertTrue(waitForHittability(of: matchingRow, timeout: 5))
+        matchingRow.click()
+        XCTAssertTrue(app.staticTexts["Transaction"].waitForExistence(timeout: 5))
+        let categoryPicker = app.descendants(matching: .any)["sanebooks.transaction.category"].firstMatch
+        XCTAssertTrue(categoryPicker.waitForExistence(timeout: 5))
+        categoryPicker.click()
+        let incomeItem = app.menuItems["Income"]
+        XCTAssertTrue(incomeItem.waitForExistence(timeout: 5))
+        incomeItem.click()
+        let memoEditor = app.textViews["sanebooks.transaction.memo"]
+        XCTAssertTrue(memoEditor.waitForExistence(timeout: 5))
+        clearAndType("VPN — reviewed for books", into: memoEditor)
+        let packToggle = app.checkBoxes["Include in proof packs by default"]
+        if packToggle.waitForExistence(timeout: 3), packToggle.isHittable {
+            packToggle.click()
+            packToggle.click()
+        }
+        let saveButton = app.buttons["Save"]
+        XCTAssertTrue(waitForHittability(of: saveButton, timeout: 5))
+        saveButton.click()
+        XCTAssertTrue(app.buttons["sanebooks.nav.vault"].waitForExistence(timeout: 5))
+        let updatedRow = app.descendants(matching: .any)
+            .matching(
+                NSPredicate(
+                    format: "identifier == %@ AND label CONTAINS[c] %@",
+                    "sanebooks.ledger.note-row",
+                    "VPN — reviewed for books"
+                )
+            )
+            .firstMatch
+        XCTAssertTrue(updatedRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(updatedRow.label.localizedCaseInsensitiveContains("Income"))
+        keepScreenshot(app, name: "ledger-classify-saved")
+        app.terminate()
+        app.launchArguments.removeAll { $0.hasPrefix("--e2e-scene=") }
+        waitForLaunchCapacity()
+        app.launch()
+        XCTAssertTrue(updatedRow.waitForExistence(timeout: 10))
+        XCTAssertTrue(updatedRow.label.localizedCaseInsensitiveContains("Income"))
+        keepScreenshot(app, name: "ledger-classify-reloaded")
+    }
+
     func testProofPackDatesAndNestedBackNavigationHaveAccessibleTargets() {
         let pack = makeApp(scene: "pack")
         defer { pack.terminate() }
         pack.launch()
-
         XCTAssertTrue(pack.windows.firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(pack.buttons["sanebooks.nav.back-to-ledger"].isHittable)
         XCTAssertTrue(pack.buttons["sanebooks.pack.date.from"].isHittable)
@@ -225,15 +327,12 @@ final class SaneBooksLaunchUITests: XCTestCase {
         let app = makeApp(scene: "share")
         defer { app.terminate() }
         app.launch()
-
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Share Proof Pack"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Disclosure audit"].exists)
-
         let saveFile = app.buttons["Save File…"]
         XCTAssertTrue(saveFile.waitForExistence(timeout: 5))
         XCTAssertTrue(saveFile.isHittable)
-
         let encryptedFormat = app.radioButtons["Encrypted pack for your accountant"]
         if !encryptedFormat.isHittable {
             app.scrollViews.firstMatch.swipeUp()
@@ -244,6 +343,198 @@ final class SaneBooksLaunchUITests: XCTestCase {
         XCTAssertTrue(incompleteHistory.waitForExistence(timeout: 5))
         XCTAssertTrue(incompleteHistory.isHittable)
         keepScreenshot(app, name: "share-minimum")
+    }
+
+    func testProofPackShareValidationSaveAndReaderRoundTrip() throws {
+        let ephemeralDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SaneBooksUITests-Pack-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: ephemeralDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: ephemeralDir) }
+        let savedPackURL = ephemeralDir.appendingPathComponent("TaxYear.sanebooks")
+        let passphrase = "ephemeral-audit-pack-2026"
+        let app = makeApp(scene: "ledger")
+        app.launch()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["New Proof Pack"].waitForExistence(timeout: 10))
+        app.buttons["New Proof Pack"].click()
+        XCTAssertTrue(app.staticTexts["New Proof Pack"].waitForExistence(timeout: 5))
+        let continueStep = app.buttons["Continue →"]
+        XCTAssertTrue(continueStep.waitForExistence(timeout: 5))
+        continueStep.click()
+        XCTAssertTrue(continueStep.waitForExistence(timeout: 5))
+        continueStep.click()
+        XCTAssertTrue(app.staticTexts["Summary preview"].waitForExistence(timeout: 5))
+        let partialAck = app.checkBoxes["I acknowledge partial history"]
+        if partialAck.waitForExistence(timeout: 3), (partialAck.value as? Int) == 0 { partialAck.click() }
+        let buildPackButton = app.buttons["Build pack"]
+        XCTAssertTrue(waitForHittability(of: buildPackButton, timeout: 5))
+        buildPackButton.click()
+
+        XCTAssertTrue(app.staticTexts["Share Proof Pack"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Disclosure audit"].waitForExistence(timeout: 5))
+        let incompleteHistory = app.checkBoxes["I understand these totals may be incomplete"]
+        if incompleteHistory.waitForExistence(timeout: 3), (incompleteHistory.value as? Int) == 0 {
+            incompleteHistory.click()
+        }
+        let passphraseField = app.secureTextFields["Passphrase"]
+        let confirmField = app.secureTextFields["Confirm passphrase"]
+        if !passphraseField.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(passphraseField.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmField.waitForExistence(timeout: 5))
+
+        let saveFileButton = app.buttons["Save File…"]
+        clearAndType("too-short", into: passphraseField)
+        clearAndType("too-short", into: confirmField)
+        saveFileButton.click()
+        XCTAssertTrue(findStatusElement(in: app, containing: "at least 12 characters").waitForExistence(timeout: 5))
+
+        clearAndType(passphrase, into: passphraseField)
+        clearAndType(passphrase, into: confirmField)
+        saveFileButton.click()
+        XCTAssertTrue(confirmSavePanel(in: app, directoryURL: ephemeralDir))
+        XCTAssertTrue(waitForFileExistence(at: savedPackURL, timeout: 5))
+        XCTAssertTrue(findStatusElement(in: app, containing: "Saved TaxYear.sanebooks").waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "share-pack-saved")
+        app.terminate()
+
+        let readerApp = makeApp(scene: "reader")
+        defer { readerApp.terminate() }
+        readerApp.launch()
+        XCTAssertTrue(readerApp.windows.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(readerApp.staticTexts["ZecBooks Reader · Proof Pack"].waitForExistence(timeout: 5))
+
+        readerApp.buttons["Choose File…"].click()
+        XCTAssertTrue(confirmOpenPanel(in: readerApp, fileURL: savedPackURL))
+
+        let readerPassphrase = readerApp.secureTextFields["Passphrase"]
+        let unlockButton = readerApp.buttons["Unlock"]
+        XCTAssertTrue(readerPassphrase.waitForExistence(timeout: 5))
+        clearAndType("wrong-ephemeral-passphrase", into: readerPassphrase)
+        unlockButton.click()
+        XCTAssertTrue(findStatusElement(in: readerApp, containing: "Wrong passphrase").waitForExistence(timeout: 5))
+
+        clearAndType(passphrase, into: readerPassphrase)
+        unlockButton.click()
+        XCTAssertTrue(findStatusElement(in: readerApp, containing: "Pack unlocked").waitForExistence(timeout: 5))
+        XCTAssertTrue(readerApp.staticTexts["Category rollup"].waitForExistence(timeout: 5))
+        XCTAssertTrue(findStatusElement(in: readerApp, containing: "Income").waitForExistence(timeout: 5))
+        keepScreenshot(readerApp, name: "reader-unlocked")
+    }
+
+    func testDiscreetModeMasksAmountsInLedgerAndDetail() {
+        let app = makeApp(scene: "ledger")
+        defer { app.terminate() }
+        app.launch()
+
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
+        let discreetButton = app.buttons["sanebooks.privacy.discreet-mode"]
+        XCTAssertTrue(waitForHittability(of: discreetButton, timeout: 5))
+        if (discreetButton.value as? String)?.localizedCaseInsensitiveContains("On") == true {
+            discreetButton.click()
+        }
+        XCTAssertFalse(app.staticTexts["•••• ZEC"].exists)
+
+        discreetButton.click()
+        XCTAssertTrue(app.staticTexts["•••• ZEC"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["•••• USD*"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue((discreetButton.value as? String)?.localizedCaseInsensitiveContains("masked") == true)
+
+        let firstRow = app.descendants(matching: .any)["sanebooks.ledger.note-row"].firstMatch
+        XCTAssertTrue(firstRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(firstRow.label.localizedCaseInsensitiveContains("masked"))
+        keepScreenshot(app, name: "discreet-ledger")
+
+        firstRow.click()
+        XCTAssertTrue(app.staticTexts["Transaction"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["•••• ZEC"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "discreet-detail")
+
+        app.buttons["sanebooks.nav.back-to-ledger"].click()
+        XCTAssertTrue(discreetButton.waitForExistence(timeout: 5))
+        discreetButton.click()
+        XCTAssertTrue((discreetButton.value as? String)?.localizedCaseInsensitiveContains("Off") == true)
+    }
+
+    func testSettingsTextSizeChangePersistsAcrossRelaunch() {
+        let firstLaunch = makeApp(scene: "ledger")
+        firstLaunch.launch()
+        XCTAssertTrue(firstLaunch.windows.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(firstLaunch.buttons["sanebooks.nav.settings"].waitForExistence(timeout: 10))
+        firstLaunch.buttons["sanebooks.nav.settings"].click()
+
+        let appearanceTab = firstLaunch.buttons["Appearance"]
+        XCTAssertTrue(appearanceTab.waitForExistence(timeout: 5))
+        appearanceTab.click()
+
+        let textSizePicker = firstLaunch.popUpButtons["sanebooks.appearance.text-size"]
+        XCTAssertTrue(textSizePicker.waitForExistence(timeout: 5))
+        textSizePicker.click()
+        let extraLargeItem = firstLaunch.menuItems["Extra Large"]
+        XCTAssertTrue(extraLargeItem.waitForExistence(timeout: 5))
+        extraLargeItem.click()
+
+        firstLaunch.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(firstLaunch.scrollViews["sanebooks.ledger.large-text-scroll"].waitForExistence(timeout: 5))
+        XCTAssertTrue(firstLaunch.buttons["sanebooks.nav.vault"].isHittable)
+        XCTAssertTrue(firstLaunch.buttons["New Proof Pack"].isHittable)
+        keepScreenshot(firstLaunch, name: "settings-text-size-extra-large")
+        firstLaunch.terminate()
+
+        let relaunched = makeApp(scene: "ledger")
+        defer { relaunched.terminate() }
+        relaunched.launch()
+        XCTAssertTrue(relaunched.windows.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(relaunched.staticTexts["sanebooks.vault.name"].waitForExistence(timeout: 5))
+        XCTAssertTrue(relaunched.scrollViews["sanebooks.ledger.large-text-scroll"].waitForExistence(timeout: 5))
+        XCTAssertTrue(relaunched.buttons["sanebooks.nav.vault"].isHittable)
+        XCTAssertTrue(relaunched.buttons["sanebooks.nav.proof-packs"].isHittable)
+        XCTAssertTrue(relaunched.buttons["sanebooks.nav.settings"].isHittable)
+        XCTAssertTrue(relaunched.buttons["New Proof Pack"].isHittable)
+
+        relaunched.buttons["sanebooks.nav.settings"].click()
+        XCTAssertTrue(relaunched.buttons["Appearance"].waitForExistence(timeout: 5))
+        relaunched.buttons["Appearance"].click()
+        let relaunchedPicker = relaunched.popUpButtons["sanebooks.appearance.text-size"]
+        XCTAssertTrue(relaunchedPicker.waitForExistence(timeout: 5))
+        XCTAssertEqual(relaunchedPicker.value as? String, "Extra Large")
+        keepScreenshot(relaunched, name: "settings-text-size-relaunch")
+
+        relaunchedPicker.click()
+        let standardItem = relaunched.menuItems["Standard"]
+        if standardItem.waitForExistence(timeout: 5) { standardItem.click() }
+        relaunched.typeKey("w", modifierFlags: .command)
+    }
+
+    func testRemoveVaultRequiresConfirmationAndClearsLocalState() {
+        let app = makeApp(scene: "ledger")
+        defer { app.terminate() }
+        app.launch()
+
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["sanebooks.nav.settings"].waitForExistence(timeout: 10))
+        app.buttons["sanebooks.nav.settings"].click()
+
+        let vaultTab = app.buttons["Vault"]
+        if vaultTab.waitForExistence(timeout: 3), vaultTab.isHittable { vaultTab.click() }
+
+        let removeTrigger = app.buttons["sanebooks.settings.remove-vault"]
+        XCTAssertTrue(removeTrigger.waitForExistence(timeout: 5))
+        removeTrigger.click()
+        XCTAssertTrue(app.staticTexts["Remove this vault?"].waitForExistence(timeout: 5))
+        findAlertButton(in: app, title: "Cancel").click()
+        XCTAssertTrue(app.staticTexts["Active"].waitForExistence(timeout: 5))
+
+        removeTrigger.click()
+        XCTAssertTrue(app.staticTexts["Remove this vault?"].waitForExistence(timeout: 5))
+        let confirmRemove = findAlertButton(in: app, title: "Remove vault")
+        XCTAssertTrue(confirmRemove.waitForExistence(timeout: 5))
+        confirmRemove.click()
+
+        XCTAssertTrue(app.staticTexts["No vault imported"].waitForExistence(timeout: 5))
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(app.buttons["Import Viewing Key"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["sanebooks.vault.name"].exists)
+        keepScreenshot(app, name: "remove-vault-cleared")
     }
 
     func testAdaptiveEnvironmentMatrixKeepsCoreControlsReachable() {
@@ -257,7 +548,7 @@ final class SaneBooksLaunchUITests: XCTestCase {
 
         let configurations: [(name: String, arguments: [String])] = [
             ("rtl", ["--e2e-layout-rtl"]),
-            ("accessibility-text", ["--e2e-accessibility-text"])
+            ("accessibility-text", ["--e2e-accessibility-text"]),
         ]
 
         for configuration in configurations {
@@ -314,6 +605,80 @@ final class SaneBooksLaunchUITests: XCTestCase {
         app.typeKey("o", modifierFlags: .command)
         XCTAssertTrue(app.buttons["Choose File…"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "keyboard-reader-journey")
+    }
+
+    func testDockMenuRoutesReachCoreActionsWithoutDuplicateWindows() {
+        let app = makeApp(scene: "ledger")
+        app.launch()
+        defer { app.terminate() }
+        XCTAssertTrue(app.buttons["sanebooks.nav.vault"].waitForExistence(timeout: 10))
+        let dock = XCUIApplication(bundleIdentifier: "com.apple.dock")
+        let tile = dock.dockItems["ZecBooks"]
+        XCTAssertTrue(tile.waitForExistence(timeout: 5))
+        func selectDockRoute(_ title: String) {
+            tile.rightClick()
+            let item = dock.menuItems[title]
+            XCTAssertTrue(item.waitForExistence(timeout: 5))
+            XCTAssertFalse(item.frame.isEmpty)
+            XCTAssertTrue(item.isEnabled)
+            item.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+        }
+        selectDockRoute("New Proof Pack")
+        XCTAssertTrue(app.staticTexts["New Proof Pack"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 1)
+        selectDockRoute("Import Viewing Key…")
+        XCTAssertTrue(app.buttons["Import from Zashi / Zodl…"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 1)
+        selectDockRoute("Open Proof Pack…")
+        XCTAssertTrue(app.buttons["Choose File…"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 1)
+        selectDockRoute("Settings…")
+        XCTAssertTrue(app.buttons["About"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 2)
+        keepScreenshot(app, name: "dock-menu-settings")
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertEqual(app.windows.count, 1)
+    }
+
+    func testAppMenuRoutesReachCoreActionsWithoutDuplicateWindows() {
+        let app = makeApp(scene: "ledger")
+        defer { app.terminate() }
+        app.launch()
+
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["sanebooks.nav.vault"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.windows.count, 1)
+
+        let fileMenu = app.menuBars.menuBarItems["File"]
+        XCTAssertTrue(fileMenu.waitForExistence(timeout: 5))
+
+        fileMenu.click()
+        app.menuItems["New Proof Pack"].click()
+        XCTAssertTrue(app.staticTexts["New Proof Pack"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 1)
+
+        fileMenu.click()
+        app.menuItems["Import Viewing Key…"].click()
+        XCTAssertTrue(app.buttons["Import from Zashi / Zodl…"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 1)
+
+        fileMenu.click()
+        app.menuItems["Open Proof Pack…"].click()
+        XCTAssertTrue(app.buttons["Choose File…"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 1)
+
+        let appMenu = app.menuBars.menuBarItems["ZecBooks"].exists
+            ? app.menuBars.menuBarItems["ZecBooks"]
+            : app.menuBars.menuBarItems.element(boundBy: 1)
+        XCTAssertTrue(appMenu.waitForExistence(timeout: 5))
+        appMenu.click()
+        app.menuItems["Settings…"].click()
+        XCTAssertTrue(app.buttons["About"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.windows.count, 2)
+        keepScreenshot(app, name: "app-menu-routes")
+
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertEqual(app.windows.count, 1)
     }
 
     func testAboutDonationControlIsVisibleAndReachable() {
@@ -382,19 +747,48 @@ final class SaneBooksLaunchUITests: XCTestCase {
         keepScreenshot(app, name: scene)
     }
 
+    /// AX and LaunchServices work can outlive each window. Give the Mini
+    /// a quiet interval between launches, including the layout matrix.
+    private static var lastLaunchAdmission: TimeInterval?
+
+    private func waitForLaunchCapacity() {
+        let host = ProcessInfo.processInfo
+        let deadline = host.systemUptime + 60
+        let threshold = Double(host.activeProcessorCount) * 0.625
+        while host.systemUptime < deadline {
+            let now = host.systemUptime
+            var load = 0.0
+            let measured = getloadavg(&load, 1) == 1 && load.isFinite && load >= 0
+            let spaced = Self.lastLaunchAdmission.map { now - $0 >= 12 } ?? true
+            if measured, load < threshold, spaced {
+                Self.lastLaunchAdmission = now
+                return
+            }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+        }
+        XCTFail("Mini launch held after one minute waiting for spare CPU capacity.")
+    }
+
     private func makeApp(
         scene: String,
         extraArguments: [String] = []
     ) -> XCUIApplication {
         continueAfterFailure = false
+        waitForLaunchCapacity()
         let app = XCUIApplication()
+        let id = sessionID
+        app.launchEnvironment["SANEBOOKS_UI_SESSION"] = id
+        addTeardownBlock {
+            let suite = "SaneBooksUITests." + id
+            UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
+        }
         app.launchEnvironment["SANEBOOKS_FORCE_MOCK"] = "1"
         app.launchEnvironment["SANEAPPS_DISABLE_KEYCHAIN"] = "1"
         app.launchArguments = [
             "-ApplePersistenceIgnoreState",
             "YES",
             "--e2e-scene=\(scene)",
-            "--sane-no-keychain"
+            "--sane-no-keychain",
         ] + extraArguments
         addTeardownBlock {
             app.terminate()
@@ -412,5 +806,82 @@ final class SaneBooksLaunchUITests: XCTestCase {
             object: element
         )
         return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    private func clearAndType(_ text: String, into element: XCUIElement) {
+        element.click()
+        element.typeKey("a", modifierFlags: .command)
+        element.typeKey(XCUIKeyboardKey.delete.rawValue, modifierFlags: [])
+        element.typeText(text)
+    }
+
+    private func findStatusElement(in app: XCUIApplication, containing fragment: String) -> XCUIElement {
+        app.staticTexts
+            .matching(NSPredicate(format: "label CONTAINS[c] %@ OR value CONTAINS[c] %@", fragment, fragment))
+            .firstMatch
+    }
+
+    private func findAlertButton(in app: XCUIApplication, title: String) -> XCUIElement {
+        if app.dialogs.buttons[title].exists { return app.dialogs.buttons[title] }
+        if app.sheets.buttons[title].exists { return app.sheets.buttons[title] }
+        return app.buttons[title].firstMatch
+    }
+
+    private func confirmSavePanel(in app: XCUIApplication, directoryURL: URL) -> Bool {
+        let saveButton = app.dialogs.buttons["Save"].waitForExistence(timeout: 5)
+            ? app.dialogs.buttons["Save"]
+            : app.buttons["Save"]
+        guard saveButton.waitForExistence(timeout: 5) else { return false }
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        guard enterGoToPath(directoryURL.path, in: app),
+              waitForHittability(of: saveButton, timeout: 5)
+        else { return false }
+        saveButton.click()
+        return true
+    }
+
+    private func confirmOpenPanel(in app: XCUIApplication, fileURL: URL) -> Bool {
+        let openButton = app.dialogs.buttons["Open"].waitForExistence(timeout: 5)
+            ? app.dialogs.buttons["Open"]
+            : app.buttons["Open"]
+        guard openButton.waitForExistence(timeout: 5) else { return false }
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        guard enterGoToPath(fileURL.path, in: app) else { return false }
+        if openButton.waitForExistence(timeout: 3), openButton.isHittable {
+            openButton.click()
+        }
+        return true
+    }
+
+    private func enterGoToPath(_ path: String, in app: XCUIApplication) -> Bool {
+        let candidates: [XCUIElement] = [
+            app.sheets.firstMatch.comboBoxes.firstMatch,
+            app.sheets.firstMatch.textFields.firstMatch,
+            app.dialogs.firstMatch.sheets.firstMatch.textFields.firstMatch,
+            app.dialogs.firstMatch.comboBoxes.firstMatch,
+        ]
+        var targetField: XCUIElement?
+        for _ in 0 ..< 30 {
+            if let found = candidates.first(where: { $0.exists }) {
+                targetField = found
+                break
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        guard let field = targetField else { return false }
+        field.click()
+        field.typeKey("a", modifierFlags: .command)
+        field.typeText(path)
+        field.typeKey(XCUIKeyboardKey.return.rawValue, modifierFlags: [])
+        return true
+    }
+
+    private func waitForFileExistence(at url: URL, timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if FileManager.default.fileExists(atPath: url.path) { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        return FileManager.default.fileExists(atPath: url.path)
     }
 }

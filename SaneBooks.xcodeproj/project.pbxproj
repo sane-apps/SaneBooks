@@ -26,6 +26,7 @@
 		D8EE357B72C1A61CA7562B9E /* LiveLWDTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6642E90AF5490A5CF946D50D /* LiveLWDTests.swift */; };
 		D93B60D688531E6DA895410E /* SaneBooksLaunchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA9663F9A53022BF50064B7 /* SaneBooksLaunchUITests.swift */; };
 		DF28362F947E626805381C22 /* SaneBooksApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20806F421A338E0B9837944F /* SaneBooksApp.swift */; };
+		E07FB79FA348F47644F64934 /* GoldenPackVectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF04837EEB1C0DB13FDF6B9 /* GoldenPackVectorTests.swift */; };
 		F73D64B29F13759EE205C4F1 /* SaneBooksExport in Frameworks */ = {isa = PBXBuildFile; productRef = 204770517193B3335C72367C /* SaneBooksExport */; };
 /* End PBXBuildFile section */
 
@@ -51,6 +52,7 @@
 		5A6195FFA2E3004AFB85CBC5 /* SaneBooksCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaneBooksCoreTests.swift; sourceTree = "<group>"; };
 		6642E90AF5490A5CF946D50D /* LiveLWDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveLWDTests.swift; sourceTree = "<group>"; };
 		6A9470AAE1FB79699258E2CE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7DF04837EEB1C0DB13FDF6B9 /* GoldenPackVectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenPackVectorTests.swift; sourceTree = "<group>"; };
 		AE4092C3A5965DACC6A1ACEB /* SaneBooks.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SaneBooks.entitlements; sourceTree = "<group>"; };
 		B3CA47EE559B18B9E26F79E4 /* AppModelFailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelFailureTests.swift; sourceTree = "<group>"; };
 		B4B5EB9D60D6CA098367EC5D /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
@@ -121,6 +123,7 @@
 		825C0E1BC8E41CBC8E8BADD1 /* SaneBooksExportTests */ = {
 			isa = PBXGroup;
 			children = (
+				7DF04837EEB1C0DB13FDF6B9 /* GoldenPackVectorTests.swift */,
 				1EA903FE79AD040F2319D6A6 /* PackExportPresentationTests.swift */,
 				37B29059CD277D4E032F60F3 /* SaneBooksExportTests.swift */,
 			);
@@ -359,6 +362,7 @@
 			files = (
 				410FB6425BCF9B64DFE3D521 /* AppModelFailureTests.swift in Sources */,
 				CED56BA9D0C05F1114D8B33F /* AppModelTests.swift in Sources */,
+				E07FB79FA348F47644F64934 /* GoldenPackVectorTests.swift in Sources */,
 				D8EE357B72C1A61CA7562B9E /* LiveLWDTests.swift in Sources */,
 				C3B527CB164922387CFA7440 /* PackExportPresentationTests.swift in Sources */,
 				8D108C878B25673A60E0816E /* SaneBooksCoreTests.swift in Sources */,
@@ -410,6 +414,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.saneapps.SaneBooksUITests;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
@@ -492,6 +497,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.saneapps.SaneBooksTests;
 				SDKROOT = macosx;
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -577,6 +583,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.saneapps.SaneBooksUITests;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
@@ -598,6 +605,7 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.saneapps.SaneBooksTests;
 				SDKROOT = macosx;
 				SWIFT_STRICT_CONCURRENCY = complete;

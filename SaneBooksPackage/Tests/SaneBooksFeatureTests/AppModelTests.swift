@@ -250,12 +250,23 @@ struct AppModelTests {
         #expect(manifest.contains("site_host: zecbooks.app"))
         #expect(manifest.contains("dist_host: dist.zecbooks.app"))
         #expect(manifest.contains("website_domain: zecbooks.app"))
-        #expect(
-            manifest.range(of: #"release:\s*\n(?:[ \t]+.+\n)*[ \t]+enabled: true"#, options: .regularExpression) != nil
-        )
-        #expect(
-            manifest.range(of: #"appstore:\s*\n(?:[ \t]+.+\n)*[ \t]+enabled: false"#, options: .regularExpression) != nil
-        )
+        // Match the direct child only. Nested greedy regexes took minutes on this manifest.
+        func enabledValues(_ section: String, in text: String) -> [String] {
+            var inside = false
+            var values: [String] = []
+            for line in text.components(separatedBy: .newlines) {
+                if line.isEmpty || line.trimmingCharacters(in: .whitespaces).hasPrefix("#") { continue }
+                if line.first?.isWhitespace == false { inside = line == section + ":" }
+                if inside && line.hasPrefix("  enabled:") {
+                    values.append(String(line.dropFirst("  enabled:".count)).trimmingCharacters(in: .whitespaces))
+                }
+            }
+            return values
+        }
+        #expect(enabledValues("release", in: manifest) == ["true"])
+        #expect(enabledValues("appstore", in: manifest) == ["false"])
+        let unrelated = "release:\n  nested:\n    enabled: true\nother:\n  enabled: true"
+        #expect(enabledValues("release", in: unrelated).isEmpty)
 
         let wrapper = try String(
             contentsOf: projectRootURL.appendingPathComponent("scripts/SaneMaster.rb"),

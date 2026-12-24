@@ -98,6 +98,7 @@ public struct TransactionDetailView: View {
         }
         .foregroundStyle(.white)
         .saneBooksFont(size: 14, weight: .medium)
+        .accessibilityIdentifier("sanebooks.transaction.category")
 
         labeledField("Party", text: $party)
         labeledField("Subtag", text: $subtag)
@@ -115,6 +116,7 @@ public struct TransactionDetailView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .foregroundStyle(.white)
                 .accessibilityLabel("Memo")
+                .accessibilityIdentifier("sanebooks.transaction.memo")
         }
 
         Toggle("Include in proof packs by default", isOn: $includeInPacks)
