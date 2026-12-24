@@ -145,13 +145,14 @@ a:hover { color: var(--gold-soft); }
 /* --- hero --- */
 .hero {
   position: relative; z-index: 1;
-  min-height: 100svh;
-  padding: calc(var(--nav-h) + 28px) 0 0;
+  width: min(1180px, calc(100% - 40px));
+  margin-inline: auto;
+  padding: calc(var(--nav-h) + clamp(32px, 5vw, 80px)) 0 0;
   display: grid;
   align-content: start;
 }
 .hero-copy {
-  width: min(1180px, calc(100% - 40px));
+  width: 100%;
   margin: 0 auto 28px;
   max-width: 34rem;
   animation: rise .9s ease both;
@@ -165,7 +166,7 @@ a:hover { color: var(--gold-soft); }
 .hero h1 {
   margin: 0 0 14px;
   font-family: var(--font-display);
-  font-size: clamp(3.4rem, 9vw, 6.4rem);
+  font-size: clamp(3.4rem, 6.6vw, 6rem);
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 0.92;
@@ -181,11 +182,12 @@ a:hover { color: var(--gold-soft); }
 }
 .hero-badges {
   margin: 0 0 18px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 1rem;
+  line-height: 1.65;
+  font-weight: 500;
   color: var(--muted);
 }
+.hero-badges strong { color: var(--paper); font-weight: 700; }
 .hero-lede {
   margin: 0 0 28px;
   color: var(--muted);
@@ -222,10 +224,9 @@ a:hover { color: var(--gold-soft); }
 .hero-shot {
   position: relative; z-index: 1;
   width: 100%;
-  max-height: min(62vh, 720px);
-  object-fit: cover;
-  object-position: top center;
-  border-block: 1px solid var(--gold-line);
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--gold-line);
   box-shadow: 0 -40px 120px rgba(244,183,40,.08);
 }
 
@@ -430,6 +431,7 @@ section { position: relative; z-index: 1; padding: clamp(64px, 9vw, 120px) 0; }
   gap: 48px;
   align-items: start;
 }
+.inst > * { min-width: 0; }
 .inst .section-lede { margin-bottom: 18px; }
 .inst-copy {
   margin: 0 0 18px;
@@ -524,6 +526,20 @@ section { position: relative; z-index: 1; padding: clamp(64px, 9vw, 120px) 0; }
 }
 .reveal.is-in { opacity: 1; transform: none; }
 
+@media (min-width: 1000px) {
+  .hero {
+    grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 64px);
+  }
+  .hero-copy { margin: 0; }
+  .hero-actions .button { padding-inline: 16px; }
+  .hero-stage { margin: 0; }
+}
+@media (min-width: 521px) and (max-width: 999px) {
+  .hero { max-width: 680px; }
+  .hero-copy { max-width: none; }
+}
 @media (max-width: 1100px) {
   .nav-links { display: none; }
   .nav-menu { display: block; }
@@ -532,7 +548,10 @@ section { position: relative; z-index: 1; padding: clamp(64px, 9vw, 120px) 0; }
   .trust-rail, .guide-preview, .gallery, .proof-strip, .cta-band, .inst {
     grid-template-columns: 1fr;
   }
-  .hero-copy { max-width: none; }
-  .hero-shot { max-height: 48vh; }
   .cta-actions { justify-content: flex-start; }
+}
+
+@media (max-width: 520px) {
+  .hero-badges { font-size: 0.92rem; text-wrap: pretty; }
+  .hero-actions .button, .cta-actions .button { width: 100%; text-align: center; }
 }

@@ -6,9 +6,9 @@
   <img src="docs/marketing/v0.1.0/app-icon.png" width="96" alt="ZecBooks" />
 </p>
 
-**Private books for shielded Zcash** — Mac-native, local-first. Import a viewing key, classify income / change / expense, and share a scoped proof pack with your accountant. **Cannot spend ZEC.**
+**Private books for shielded Zcash** — a Mac desktop app and a command-line tool for Windows, Linux and macOS. Import a viewing key, classify income / change / expense, and share a scoped proof pack with your accountant. **Cannot spend ZEC.**
 
-**[Download for Mac](https://dist.zecbooks.app/updates/ZecBooks-0.1.1.zip)** · **MIT** open source ([LICENSE](LICENSE))
+**[Download for Mac](https://dist.zecbooks.app/updates/ZecBooks-0.1.1.zip)** · **[Command-line setup for Windows, Linux and macOS](https://zecbooks.app/institutions/)** · **MIT** ([LICENSE](LICENSE))
 
 ### Welcome
 <img src="docs/marketing/v0.1.0/01-welcome.png" alt="ZecBooks welcome — import a viewing key" width="1092" />
@@ -130,15 +130,17 @@ zecbooks open --pack year.sanebooks --passphrase-file pass.txt
 
 A full viewing key marks notes on the change address as change, and those rows stay out of the income total. An incoming-only key cannot see that address, so you classify those notes yourself. A partial scan will not seal unless you pass `--acknowledge-partial`. A start after shielded activation is partial unless you pass `--birthday` for the account. Spends that cannot be tied to a note in this scan also mark the history partial. Prefer `--key-file`. `--key` is accepted and warned, because the shell history keeps it.
 
-Build and test from this repo:
+With current stable Rust, install and test the command from the repository root. The Mac app and the command have separate version numbers.
 
 ```bash
+cargo install --locked --path rust/zecbooks-cli
+zecbooks --help
 cargo test --manifest-path rust/Cargo.toml --locked
 ```
 
 Container, from the `rust` directory: `docker build -f Containerfile .` Mount the key file and the ledger on `/data`. Do not copy them into the image.
 
-GitHub Actions builds a checksummed binary for Windows, Linux, and macOS. Nothing in the tool phones home.
+[GitHub Actions](https://github.com/sane-apps/SaneBooks/actions/workflows/zecbooks-cli.yml) builds a checksummed binary for Windows, Linux and macOS. Downloading an unexpired artifact requires GitHub sign-in. Building from source does not require an account.
 
 A viewing key reveals shielded history. Treat the key file like a bank-feed password.
 

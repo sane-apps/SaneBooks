@@ -4,44 +4,114 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index, follow">
-  <title>ZecBooks for Exchanges and Custodians</title>
-  <meta name="description" content="Books an auditor can read for shielded ZEC. The view-only zecbooks command runs on Windows, Linux and macOS, seals expiring files and cannot spend.">
+  <title>ZecBooks command line for Windows, Linux and macOS</title>
+  <meta name="description" content="Install the free ZecBooks command on Windows, Linux or macOS. Check the installation and open a locked tax file without a viewing key.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ZecBooks for Exchanges and Custodians">
-  <meta property="og:description" content="Books an auditor can read for shielded ZEC. The view-only zecbooks command runs on Windows, Linux and macOS, seals expiring files and cannot spend.">
+  <meta property="og:title" content="ZecBooks command line for Windows, Linux and macOS">
+  <meta property="og:description" content="Install the free ZecBooks command on Windows, Linux or macOS. Check the installation and open a locked tax file without a viewing key.">
   <meta property="og:url" content="https://zecbooks.app/institutions/">
   <meta property="og:site_name" content="ZecBooks">
-  <meta property="og:image" content="https://zecbooks.app/images/og-image-20260925.png?v=20260925-inst">
-  <meta property="og:image:secure_url" content="https://zecbooks.app/images/og-image-20260925.png?v=20260925-inst">
+  <meta property="og:image" content="https://zecbooks.app/images/og-image.png?v=20261223">
+  <meta property="og:image:secure_url" content="https://zecbooks.app/images/og-image.png?v=20261223">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="ZecBooks. Shield your ZEC. Pass the audits. Stay compliant.">
+  <meta property="og:image:alt" content="ZecBooks Mac app and command line for Windows, Linux and macOS.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@MrSaneApps">
   <meta name="twitter:url" content="https://zecbooks.app/institutions/">
-  <meta name="twitter:title" content="ZecBooks for Exchanges and Custodians">
-  <meta name="twitter:description" content="Books an auditor can read for shielded ZEC. The view-only zecbooks command runs on Windows, Linux and macOS, seals expiring files and cannot spend.">
-  <meta name="twitter:image" content="https://zecbooks.app/images/og-image-20260925.png?v=20260925-inst">
-  <meta name="twitter:image:alt" content="ZecBooks. Shield your ZEC. Pass the audits. Stay compliant.">
+  <meta name="twitter:title" content="ZecBooks command line for Windows, Linux and macOS">
+  <meta name="twitter:description" content="Install the free ZecBooks command on Windows, Linux or macOS. Check the installation and open a locked tax file without a viewing key.">
+  <meta name="twitter:image" content="https://zecbooks.app/images/og-image.png?v=20261223">
+  <meta name="twitter:image:alt" content="ZecBooks Mac app and command line for Windows, Linux and macOS.">
   <link rel="canonical" href="https://zecbooks.app/institutions/">
-  <link rel="stylesheet" href="/site.css?v=20260925a">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css?v=20261112a">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "ZecBooks for Exchanges and Custodians",
-    "description": "Books an auditor can read for shielded ZEC. The view-only zecbooks command runs on Windows, Linux and macOS, seals expiring files and cannot spend.",
+    "name": "ZecBooks command line for Windows, Linux and macOS",
+    "description": "Install the free ZecBooks command on Windows, Linux or macOS. Check the installation and open a locked tax file without a viewing key.",
     "url": "https://zecbooks.app/institutions/",
     "publisher": { "@type": "Organization", "name": "ZecBooks", "url": "https://zecbooks.app" }
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ZecBooks command line",
+    "operatingSystem": ["Windows", "Linux", "macOS"],
+    "applicationCategory": "FinanceApplication",
+    "url": "https://zecbooks.app/institutions/",
+    "description": "View-only Zcash bookkeeping and tax file review from a terminal on Windows, Linux or macOS.",
+    "installUrl": "https://zecbooks.app/institutions/",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    .guide-hero.article-hero { padding-block: clamp(36px, 6vw, 72px) 26px; }
+    .install code { font-size: .94em; overflow-wrap: anywhere; }
+    .install pre { white-space: pre-wrap; color: var(--text); padding: 15px 18px; background: var(--ink); border: 1px solid var(--line); border-radius: 10px; line-height: 1.5; }
+    .install li { min-width: 0; }
+    .install p { overflow-wrap: anywhere; }
+    .install li p:last-child, .install li pre:last-child { margin-bottom: 0; }
+    .install h2, .install h3 { scroll-margin-top: 90px; }
+  </style>
 </head>
 <body>
-  <main class="wrap" style="padding:4rem 1.5rem;max-width:40rem">
-    <p class="section-kicker">For exchanges and custodians</p>
-    <h1>Shield your ZEC. Pass the audits. Stay compliant.</h1>
-    <p><a href="/#institutions">Read how the books work</a></p>
+  <a class="skip-link" href="#main">Skip to setup</a>
+  <header class="site-header"><nav class="site-nav wrap" aria-label="Main navigation">
+    <a class="brand" href="/" aria-label="ZecBooks home"><span class="mark" aria-hidden="true"><img src="/images/app-icon.png" alt="ZecBooks app icon"></span><span>ZecBooks</span></a>
+    <div class="nav-links"><a href="/#institutions">Institutions</a><a href="/#how">How it works</a><a href="/guides/">Guides</a><a class="button" href="https://dist.zecbooks.app/updates/ZecBooks-0.1.1.zip">Download for Mac</a></div>
+    <details class="nav-menu"><summary>Menu</summary><div class="nav-menu-panel"><a href="/">Home</a><a href="/guides/">Guides</a><a href="https://dist.zecbooks.app/updates/ZecBooks-0.1.1.zip">Download for Mac</a></div></details>
+  </nav></header>
+  <main id="main">
+    <header class="guide-hero article-hero article">
+      <p class="eyebrow">Windows · Linux · macOS</p>
+      <h1>ZecBooks on the command line</h1>
+      <p class="lede">Keep books or open a locked tax file from a terminal. For a graphical interface, use the <a href="https://dist.zecbooks.app/updates/ZecBooks-0.1.1.zip">Mac app</a> on macOS 14 or later.</p>
+    </header>
+    <article class="article install">
+      <p class="answer-box"><a href="#prebuilt">Get a prebuilt command</a> with a GitHub account, or build it below without signing in. <a href="#open">Open a client’s file</a>.</p>
+      <h2>Install from source</h2>
+      <ol class="steps">
+        <li>
+          <h3>Install Rust</h3>
+          <p>Use the <a href="https://rust-lang.org/tools/install/">official Rust installer</a> and choose the current stable version. On Windows, install the Visual Studio C++ Build Tools when prompted. On Linux, make sure a C compiler and linker are installed. On macOS, install the Xcode Command Line Tools.</p>
+        </li>
+        <li>
+          <h3>Get the ZecBooks source</h3>
+          <p><a href="https://github.com/sane-apps/SaneBooks/archive/refs/heads/main.zip">Download the source ZIP</a> and extract it. Open PowerShell on Windows or Terminal on Linux or macOS in the <code>SaneBooks-main</code> folder that contains <code>rust</code>.</p>
+        </li>
+        <li>
+          <h3>Install and check the command</h3>
+          <p>Run these two lines. The first build may take a few minutes.</p>
+          <pre><code>cargo install --locked --path rust/zecbooks-cli
+zecbooks --help</code></pre>
+          <p>Look for <code>check</code>, <code>sync</code>, <code>classify</code>, <code>pack</code> and <code>open</code>. No wallet or viewing key is needed for this check.</p>
+        </li>
+      </ol>
+      <h2 id="prebuilt">Get a prebuilt command</h2>
+      <p>Sign in to GitHub and open a successful <a href="https://github.com/sane-apps/SaneBooks/actions/workflows/zecbooks-cli.yml">ZecBooks build</a>. Under Artifacts, choose <code>zecbooks-windows-latest</code> for Windows, <code>zecbooks-ubuntu-latest</code> for Linux or <code>zecbooks-macos-latest</code> for Mac. These downloads expire. You can always build from source using the steps above.</p>
+      <p>Extract the downloaded ZIP. Check the inner archive against its included SHA-256 checksum, then extract that archive. In the folder with the executable, run <code>.\zecbooks.exe --help</code> in PowerShell or <code>./zecbooks --help</code> in Terminal. Use that same prefix below if the command is not on your path.</p>
+      <h2 id="open">Open a file from a client</h2>
+      <p>You need the <code>.sanebooks</code> file and its passphrase. Ask for the passphrase separately. You don’t need a wallet, a view-only key or a connection to a Zcash server.</p>
+      <p>In a private folder, save the passphrase in a plain text file that only you can read. Replace the two example filenames with your own.</p>
+      <pre><code>zecbooks open --pack year.sanebooks --passphrase-file pass.txt</code></pre>
+      <p>The terminal displays the selected rows. Protect the terminal output and remove the passphrase file when you finish. If the file has expired, ask the sender for a fresh export.</p>
+      <div class="example">
+        <p class="example-label">For bookkeepers</p>
+        <p>Keep viewing keys private. Never enter recovery words or a spending key. Choose your own Zcash server for syncing. The ledger is a plain text file. Keep it in a private folder. <a href="/#institutions">See the workflow for exchanges and custodians</a>.</p>
+      </div>
+    </article>
   </main>
+  <footer class="site-footer"><div class="wrap footer-grid">
+    <div>ZecBooks by SaneApps</div>
+    <div class="footer-links"><a href="/guides/">All Guides</a><a href="/privacy/">Privacy</a><a href="https://github.com/sane-apps/SaneBooks">Source</a><a href="mailto:hi@saneapps.com">hi@saneapps.com</a></div>
+  </div></footer>
 </body>
 </html>

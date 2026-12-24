@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy - ZecBooks</title>
-  <meta name="description" content="ZecBooks keeps viewing keys, ledgers, and proof packs on your Mac. Network use is limited to lightwalletd sync and optional Sparkle update checks.">
+  <meta name="description" content="View-only keys and books stay on your device. Learn how the ZecBooks Mac app and the command line on Windows, Linux and macOS handle your data.">
   <meta name="author" content="Mr. Sane">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0c0b09">
@@ -14,35 +14,35 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/site.css?v=20260804f">
+  <link rel="stylesheet" href="/site.css?v=20261223">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Privacy Policy - ZecBooks">
-  <meta property="og:description" content="ZecBooks keeps viewing keys, ledgers, and proof packs on your Mac. Network use is limited to lightwalletd sync and optional Sparkle update checks.">
+  <meta property="og:description" content="View-only keys and books stay on your device. Learn how the ZecBooks Mac app and the command line on Windows, Linux and macOS handle your data.">
   <meta property="og:url" content="https://zecbooks.app/privacy/">
   <meta property="og:site_name" content="ZecBooks">
   <meta property="og:locale" content="en_US">
-  <meta property="og:image" content="https://zecbooks.app/images/og-image.png?v=20260806a">
-  <meta property="og:image:secure_url" content="https://zecbooks.app/images/og-image.png?v=20260806a">
+  <meta property="og:image" content="https://zecbooks.app/images/og-image.png?v=20261223">
+  <meta property="og:image:secure_url" content="https://zecbooks.app/images/og-image.png?v=20261223">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="ZecBooks — bookkeeping for shielded Zcash on Mac">
+  <meta property="og:image:alt" content="ZecBooks Mac app and command line for Windows, Linux and macOS.">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@saneapps">
   <meta name="twitter:url" content="https://zecbooks.app/privacy/">
   <meta name="twitter:title" content="Privacy Policy - ZecBooks">
-  <meta name="twitter:description" content="ZecBooks keeps viewing keys, ledgers, and proof packs on your Mac. Network use is limited to lightwalletd sync and optional Sparkle update checks.">
-  <meta name="twitter:image" content="https://zecbooks.app/images/og-image.png?v=20260806a">
-  <meta name="twitter:image:alt" content="ZecBooks — bookkeeping for shielded Zcash on Mac">
+  <meta name="twitter:description" content="View-only keys and books stay on your device. Learn how the ZecBooks Mac app and the command line on Windows, Linux and macOS handle your data.">
+  <meta name="twitter:image" content="https://zecbooks.app/images/og-image.png?v=20261223">
+  <meta name="twitter:image:alt" content="ZecBooks Mac app and command line for Windows, Linux and macOS.">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "PrivacyPolicy",
     "name": "Privacy Policy - ZecBooks",
-    "description": "ZecBooks keeps viewing keys, ledgers, and proof packs on your Mac.",
+    "description": "ZecBooks keeps viewing keys and books on your device.",
     "url": "https://zecbooks.app/privacy/",
     "publisher": { "@type": "Organization", "name": "ZecBooks", "url": "https://zecbooks.app" }
   }
@@ -64,6 +64,7 @@
       <div class="nav-links">
         <a href="/#watch">Watch</a>
         <a href="/guides/">Guides</a>
+        <a href="/institutions/">Windows &amp; Linux</a>
         <a class="button button-primary" href="https://dist.zecbooks.app/updates/ZecBooks-0.1.1.zip">Download for Mac</a>
       </div>
     </nav>
@@ -71,10 +72,10 @@
   <main id="main" class="privacy-wrap">
     <a class="back" href="/">&larr; Back to ZecBooks</a>
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: August 2026</p>
+    <p class="updated">Updated December 23, 2026</p>
 
     <h2>Summary</h2>
-    <p><strong>ZecBooks does not upload your viewing keys, ledger rows, memos, or proof packs to SaneApps servers.</strong> Books stay on your Mac. Network use is limited to Zcash lightwalletd sync and optional Sparkle update checks from this site.</p>
+    <p><strong>ZecBooks does not upload your viewing keys, ledger rows, memos, or proof packs to SaneApps servers.</strong> The Mac desktop app and the <a href="/institutions/">command line for Windows, Linux and macOS</a> keep your books on the computer you use.</p>
 
     <h2>Data Collection</h2>
     <p>The Mac app does not collect:</p>
@@ -86,10 +87,11 @@
     </ul>
 
     <h2>Local Storage</h2>
-    <p>ZecBooks stores vault and preference data locally on your Mac. Proof packs you export live where you save them.</p>
+    <p>ZecBooks stores vault and preference data locally on your Mac. Locked tax files you export live where you save them. The command line reads and writes files you choose. Keep the ledger, key and passphrase files private. The ledger is plain text, and terminal output can include transactions.</p>
 
     <h2>Network Access</h2>
-    <p>The app may contact:</p>
+    <p>The command line contacts the Zcash server you specify when you sync. You can open a locked file offline.</p>
+    <p>The Mac app may contact the following services.</p>
     <ul>
       <li><strong>Zcash lightwalletd:</strong> view-only sync for notes visible to an imported viewing key</li>
       <li><strong>Sparkle updates:</strong> checks <code>https://zecbooks.app/appcast.xml</code> when enabled</li>
