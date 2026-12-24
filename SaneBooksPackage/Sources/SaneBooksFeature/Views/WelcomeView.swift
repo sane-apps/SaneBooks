@@ -24,11 +24,11 @@ struct SaneBooksOnboardingView: View {
         Page(
             eyebrow: "STORED ON THIS MAC",
             title: "Keep your books on your Mac",
-            summary: "ZecBooks keeps your ledger private and does not track how you use the app.",
+            summary: "ZecBooks does not upload your ledger or track how you use the app.",
             icon: "lock.laptopcomputer",
             bullets: [
                 ("internaldrive.fill", "Your viewing key and books are stored only on this Mac and are not included in backups."),
-                ("network", "The Zcash server can see your internet address and may return incomplete records. You can choose your own server in Settings."),
+                ("network", "Sync uses a Zcash server. That server can see your internet address and may return incomplete data. You can choose your own server in Settings."),
                 ("dollarsign.circle.fill", "Enter the dollar value you want recorded. ZecBooks never guesses a past exchange rate.")
             ]
         ),
@@ -38,9 +38,9 @@ struct SaneBooksOnboardingView: View {
             summary: "Review and label transactions, then create a clear file for the period you choose.",
             icon: "doc.text.magnifyingglass",
             bullets: [
-                ("tag.fill", "Label income, expenses, change and fees. ZecBooks shows payments. Only you can confirm who sent them."),
+                ("tag.fill", "ZecBooks shows a payment, but only you can confirm who it came from. Label income, expenses, change and fees."),
                 ("lock.doc.fill", "Set a password and expiry date. The locked file leaves out your viewing key, and ZecBooks warns if someone changes it."),
-                ("doc.plaintext.fill", "PDF and CSV files have no password or expiry. Anyone with a copy can read them.")
+                ("doc.plaintext.fill", "PDF and CSV files have no password or expiry. ZecBooks cannot protect them after you save or send them.")
             ]
         )
     ]
