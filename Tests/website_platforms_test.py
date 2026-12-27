@@ -2,6 +2,8 @@
 
 import json
 import re
+import subprocess
+import tempfile
 import unittest
 from html import unescape
 from html.parser import HTMLParser
@@ -95,6 +97,79 @@ class PlatformTests(unittest.TestCase):
             source = "/images/shot-" + name
             self.assertIn(f"{source}.png {source}.webp 200", redirects)
             self.assertTrue((SITE / "images" / f"shot-{name}.webp").is_file())
+
+
+class EmbeddedWalletLibraryTests(unittest.TestCase):
+    """Run the build step that prepares the wallet library inside the app, on made-up folders."""
+
+    APP = "ZecBooks.app/Contents/Frameworks"
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.build = self.root / "build"
+        self.embedded = self.build / self.APP / "libzcashlc.framework"
+        # Stands in for Apple's signing tool: records what it was asked to sign.
+        self.signed = self.root / "signed.txt"
+        tool = self.root / "bin" / "codesign"
+        tool.parent.mkdir()
+        tool.write_text(f'#!/bin/bash\nprintf "%s\\n" "$@" >> "{self.signed}"\n')
+        tool.chmod(0o755)
+
+    def flat_library(self, folder, parts=("Headers", "Modules")):
+        folder.mkdir(parents=True)
+        (folder / "libzcashlc").write_text("wallet library")
+        (folder / "Info.plist").write_text("made-up plist")
+        for part in parts:
+            (folder / part).mkdir()
+            (folder / part / "file").write_text(part)
+
+    def prepare(self, **settings):
+        env = {
+            "PATH": f"{self.root / 'bin'}:/usr/bin:/bin",
+            "TARGET_BUILD_DIR": str(self.build),
+            "FRAMEWORKS_FOLDER_PATH": self.APP,
+            "CODE_SIGNING_ALLOWED": "NO",
+            **settings,
+        }
+        script = Path(__file__).resolve().parents[1] / "scripts" / "prepare-zcash-framework.sh"
+        result = subprocess.run(["/bin/bash", str(script)], env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def assert_complete(self):
+        current = self.embedded / "Versions" / "Current"
+        self.assertTrue((current / "libzcashlc").is_file(), "The app has no wallet library")
+        self.assertEqual((current / "libzcashlc").read_text(), "wallet library")
+        self.assertTrue((current / "Resources" / "Info.plist").is_file())
+        for part in ("Headers", "Modules"):
+            self.assertTrue((current / part / "file").is_file(), part)
+
+    def test_release_build_finds_the_library_outside_the_install_folder(self):
+        self.flat_library(self.embedded, parts=())
+        products = self.root / "products"
+        self.flat_library(products / "libzcashlc.framework")
+        self.prepare(BUILT_PRODUCTS_DIR=str(products))
+        self.assert_complete()
+
+    def test_interrupted_build_does_not_ship_without_the_library(self):
+        version = self.embedded / "Versions" / "A"
+        (version / "Resources").mkdir(parents=True)
+        (version / "Resources" / "Info.plist").write_text("made-up plist")
+        (self.embedded / "Versions" / "Current").symlink_to("A")
+        self.flat_library(self.build / "libzcashlc.framework")
+        self.prepare()
+        self.assert_complete()
+
+    def test_rearranged_library_is_signed_again(self):
+        self.flat_library(self.embedded)
+        self.flat_library(self.build / "libzcashlc.framework")
+        (self.embedded / "_CodeSignature").mkdir()
+        self.prepare(CODE_SIGNING_ALLOWED="YES", EXPANDED_CODE_SIGN_IDENTITY="Made-up identity")
+        self.assert_complete()
+        self.assertFalse((self.embedded / "_CodeSignature").exists(), "The out-of-date signature is still there")
+        self.assertTrue(self.signed.is_file(), "The rearranged library was not signed again")
+        self.assertIn(str(self.embedded), self.signed.read_text().splitlines())
 
 
 if __name__ == "__main__":
