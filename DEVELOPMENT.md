@@ -1,17 +1,14 @@
 # SaneBooks Development
 
-> SaneApps Operator Overlay: this document records the canonical internal Mini workflow and release evidence.
+> The order for builds and tests is in SaneProcess docs/AI_RESOURCES.md.
 
-## Canonical Mini workflow
+## Build and test
 
 ```bash
-cd ~/SaneApps/apps/SaneBooks
-xcodegen generate
-./scripts/SaneMaster.rb verify --timeout 1800
-./scripts/SaneMaster.rb launch
+./scripts/SaneMaster.rb github_mac --app SaneBooks --commit SHA
 ```
 
-The project wrapper is the final source of build/test/launch evidence. It targets the Mini, verifies nonzero selected tests, repairs the copied `libzcashlc.framework`, enforces single-instance/stale-binary rules, and emits a workflow receipt. Raw `swift test` or `xcodebuild` is a focused diagnostic only.
+Do not prefix ruby. Exit 75, or an app that is not proven yet, may run the project wrapper on the Mini. The wrapper verifies nonzero selected tests, repairs the copied `libzcashlc.framework`, enforces single-instance/stale-binary rules, and emits a workflow receipt. Raw `swift test` or `xcodebuild` is a focused diagnostic only. GUI proof and App Store work stay on the Mini.
 
 `SaneBooksPackage/Package.swift` pins SaneUI to an exact remote revision. The build graph never changes merely because a sibling checkout exists. Update the revision deliberately and capture it in release receipts.
 
@@ -33,9 +30,9 @@ Regenerate `SaneBooks.xcodeproj` after `project.yml` changes. `scripts/prepare-z
 
 Never treat a pre-arranged scene screenshot as E2E proof. A retained receipt must name the source commit, exact app path/build, host, fixture, user actions, expected/actual result, and screenshot/log locations.
 
-## Mini-first
+## GUI proof
 
-Prefer Mac Mini for `xcodebuild`, GUI proof, and App Store work. Air is controller only unless owner approves local fallback.
+GUI proof and App Store work stay on the Mini. Builds and `xcodebuild` tests follow SaneProcess `docs/AI_RESOURCES.md`. The Air is the controller. Do not build on the Air.
 
 ### Password-free XCTest authorization
 
